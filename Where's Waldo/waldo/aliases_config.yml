@@ -1,0 +1,45 @@
+!Alias general_aliases:
+  # General mappings, will replace all occurrences.
+  - "original_line ₪ modified_line"
+  - !code_snippet_name "original_line ₪ modified_line"  # Tag is optional.
+
+
+!Alias function_attached_aliases:
+  # Mappings of changes within known functions.
+  - function_name:
+      - "original_line ₪ modified_line"
+      - "original_line ₪ modified_line"
+
+  - function_name: !code_snippet_name "original_line ₪ modified_line"  # Tag is optional.
+
+
+!Alias file_attached_aliases:
+  # Mapping of changes within specific functions and files.
+  - file_name:
+      - function_name:
+          - "original_line ₪ modified_line"
+          - "original_line ₪ modified_line"
+      - function_name: !code_snippet_name "original_line ₪ modified_line"  # Tag is optional.
+      - "original_line ₪ modified_line"
+
+  # Mappings of changes within known files.
+  - second_file_name:
+      - "original_line ₪ modified_line"
+      - !code_snippet_name "original_line ₪ modified_line"  # Tag is optional.
+
+
+
+
+
+!CodeSnippets code_snippets:
+  - code_snippet_name: |
+      This should be a snippet of code:
+      if self.wake_rec.AcceptWaveform(data):
+          res = json.loads(self.wake_rec.Result())
+          text = recognition_result.get("text", "")
+
+  - code_snippet_name: |
+      This should be a snippet of code:
+      # Sleeps so all 'speak' tasks will finish.
+      if final:
+          await asyncio.sleep(self._final_sleep_time)
