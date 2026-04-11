@@ -55,10 +55,12 @@ DEFAULT_TAG_SUFFIX: str = '!'
 ALIASES_SEPERATOR: str = ' ₪ '
 
 # The different 'Data Collection' found within Where's Waldo yml file.
+SUFFIXES_TAG: str = 'AllowedSuffixes'
 ALIASES_TAG: str = 'Alias'
 SNIPPETS_TAG: str = 'CodeSnippets'
 
 # The different configs (entry names) found within Where's Waldo yml file.
+ALLOWED_SUFFIXES_CONFIG: str = "allowed_suffixes"
 GENERAL_ALIASES_CONFIG: str = "general_aliases"
 FUNCTION_ATTACHED_ALIASES_CONFIG: str = "function_attached_aliases"
 FILE_ATTACHED_ALIASES_CONFIG: str = "file_attached_aliases"

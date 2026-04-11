@@ -10,7 +10,16 @@ from typing import Any, Dict, List
 from yml_handlers.yml_constants import TaggedData, ALIASES_SEPERATOR, \
     ALIASES_TAG, SNIPPETS_TAG, \
     FILE_ATTACHED_ALIASES_CONFIG, FUNCTION_ATTACHED_ALIASES_CONFIG, GENERAL_ALIASES_CONFIG, \
-    Alias, FileAttached, FunctionAttached, CodeSnippet
+    Alias, FileAttached, FunctionAttached, CodeSnippet, SUFFIXES_TAG
+
+
+# Data Structures
+
+
+class UniversalSet:
+    # Will return true for every 'in' statement.
+    def __contains__(self, item):
+        return True
 
 
 # Classes
@@ -20,12 +29,14 @@ class YAMLParser:
     """
     Class which is used to parse Where's Waldo yml file format.
     """
+
     def __init__(self):
         # Class Mappings
         self.alias_seperator: str = ALIASES_SEPERATOR
 
         # Mappings to differentiate between the data collections within the yml file.
         self.tag_function_mappings = {
+            SUFFIXES_TAG: self.parse_allowed_files_suffixes,
             ALIASES_TAG: self.parse_aliases,
             SNIPPETS_TAG: self.parse_code_snippets
         }
@@ -37,6 +48,7 @@ class YAMLParser:
         }
 
         # Output data
+        self.parsed_allowed_files_suffixes: List[str] | UniversalSet = []
         self.parsed_code_snippets: List[CodeSnippet] = []
         self.parsed_aliases: List[Alias | FunctionAttached | FileAttached] = []
 
@@ -57,6 +69,20 @@ class YAMLParser:
         # Parse and wait for code-snippets and aliases to return.
         await asyncio.gather(*tasks)
 
+    async def parse_allowed_files_suffixes(self, entry_type: str, allowed_suffixes: List[str]):
+        """
+        Saves the allowed_suffixes data within the Parser object.
+        :param entry_type: Actual yml config "allowed_suffixes" - redundant.
+        :param allowed_suffixes: List of str representations of file suffixes with or without the '.' .
+        """
+        allowed_suffixes = [suffix.lower() if suffix[0] == '.' else '.' + suffix.lower() for suffix in allowed_suffixes]
+        allowed_suffixes = _wrap_as_list(list(set(allowed_suffixes)))
+
+        if allowed_suffixes == [None] or allowed_suffixes == []:
+            allowed_suffixes = UniversalSet()
+
+        self.parsed_allowed_files_suffixes = allowed_suffixes
+
     async def parse_code_snippets(self, entry_type: str, code_snippets):
         """
         Parses the code_snippets data collection within the Where's Waldo yml file.
@@ -69,7 +95,7 @@ class YAMLParser:
             snippet_name, snippet_data = next(iter(code_snippet.items()))
             self.parsed_code_snippets.append(CodeSnippet(name=snippet_name, data=snippet_data))
 
-    async def _parse_alias(self, alias: str):
+    async def _parse_alias(self, alias: str) -> List[str]:
         """
         Cuts alias to original and modified.
         :param alias: Parameter of form: "original_line ₪ modified_line".
@@ -77,7 +103,7 @@ class YAMLParser:
         """
         return alias.split(self.alias_seperator)
 
-    async def parse_aliases(self, entry_type: str, aliases):
+    async def parse_aliases(self, entry_type: str, aliases) -> None:
         """
         Redirects each alias data collection to its proper parsing function.
         :param entry_type: Actual yml config "general_aliases", "function_attached_aliases" or "file_attached_aliases",

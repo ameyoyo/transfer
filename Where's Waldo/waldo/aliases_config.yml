@@ -1,3 +1,11 @@
+# Only files with the listed suffixed would be edited.
+# Suffixes might start with '.' or not, Leaving empty won't constraint later filtering.
+!AllowedSuffixes allowed_suffixes: [".py"]
+
+
+
+
+
 !Alias general_aliases:
   # General mappings, will replace all occurrences.
   - "original_line ₪ modified_line"
